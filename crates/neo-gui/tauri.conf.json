@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Agent Neo",
+  "version": "0.11.0",
+  "identifier": "local.agent-neo",
+  "build": {
+    "frontendDist": "../../gui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Agent Neo",
+        "width": 1000,
+        "height": 740,
+        "minWidth": 640,
+        "minHeight": 480
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  }
+}

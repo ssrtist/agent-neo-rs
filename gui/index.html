@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en" data-theme="dark-high-contrast">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- CSP as a meta tag: Tauri's config-level CSP panics under pytauri-wheel 0.8.0 (it needs build-time codegen).
+       Nothing remote may load: model output cannot beacon data out through images, CSS or fetch (code review r1). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" />
+  <title>Agent Neo</title>
+  <link rel="stylesheet" href="app.css" />
+  <script src="theme-boot.js"></script>
+</head>
+<body>
+  <header class="convhead">
+    <div class="brand-wrap">
+      <div class="brand-top">
+        <button type="button" class="mini brand-home" id="home-btn" data-testid="home-btn" title="Choose engine / start screen">
+          <svg class="brand-glyph" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="2" y="2" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.9"/>
+            <rect x="11" y="2" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.55"/>
+            <rect x="2" y="11" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.55"/>
+            <rect x="11" y="11" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.9"/>
+          </svg>
+          <span class="title" id="title">Agent Neo</span>
+        </button>
+        <span class="fake" id="fake" hidden>FAKE BACKEND</span>
+      </div>
+      <span class="subtitle" id="subtitle">Open and free agent harness for all LLM web chats</span>
+    </div>
+    <div class="ws-wrap" title="Workspace folder (click to browse)">
+      <span class="lbl">workspace</span>
+      <button type="button" id="ws-pill" class="ws-pill" data-testid="workspace" title="Click to browse workspace folder"></button>
+      <button type="button" id="ws-browse" class="mini ws-browse" title="Browse workspace folder">...</button>
+    </div>
+    <label title="Chat backend">backend
+      <select id="backend" data-testid="backend"></select></label>
+    <label title="Browser mode for the web backend (applies to the next fresh browser)">browser
+      <select id="browser-mode" data-testid="browser-mode"></select></label>
+    <label title="Colour theme (saved on this machine)">theme
+      <select id="theme-toggle" data-testid="theme-toggle">
+        <option value="dark-high-contrast">Dark High Contrast</option>
+        <option value="light">Light</option>
+        <option value="dayfox">Dayfox</option>
+      </select></label>
+    <button type="button" class="mini history-btn" id="history-btn" data-testid="history-btn" title="Browse &amp; resume saved sessions">History</button>
+    <div class="zoom-control" role="group" aria-label="Chat content zoom">
+      <button type="button" class="mini" id="zoom-out" data-testid="zoom-out" title="Zoom out (Ctrl+-)" aria-label="Zoom out">-</button>
+      <span class="zoom-level" id="zoom-level" data-testid="zoom-level">100%</span>
+      <button type="button" class="mini" id="zoom-in" data-testid="zoom-in" title="Zoom in (Ctrl++ or Ctrl+=)" aria-label="Zoom in">+</button>
+    </div>
+  </header>
+  <div class="settings-err" id="settings-err" data-testid="settings-error" hidden></div>
+
+  <section class="splash" id="splash" data-testid="splash" hidden>
+    <div class="splash-inner">
+      <div class="splash-hero">
+        <div class="splash-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <rect x="4" y="4" width="40" height="40" rx="11" stroke="currentColor" stroke-width="2" opacity="0.28"/>
+            <path d="M15 33V15L27 28L33 15V33" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="33" cy="15" r="2.5" fill="var(--acc)"/>
+          </svg>
+        </div>
+        <h1>Agent Neo</h1>
+        <p class="splash-tagline">Choose an engine to auto-resume your last session or start a fresh workspace conversation.</p>
+      </div>
+
+      <div class="splash-cards" id="splash-cards">
+        <article class="engine-card engine-copilot" data-backend="copilot" data-testid="engine-card-copilot" tabindex="0" role="button" aria-label="Launch Microsoft Copilot">
+          <div class="engine-head">
+            <div class="engine-logo engine-logo-copilot" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M16 4C11.5 4 8.3 6.7 7.1 10.6L5.5 16.2C4.7 18.8 6.6 21.5 9.3 21.5H12.2C13.7 21.5 15 20.5 15.4 19L17.2 12.2C17.6 10.8 18.9 9.8 20.4 9.8H22.8C21.6 6.4 19.2 4 16 4Z" fill="#0ea5e9"/>
+                <path d="M16 28C20.5 28 23.7 25.3 24.9 21.4L26.5 15.8C27.3 13.2 25.4 10.5 22.7 10.5H19.8C18.3 10.5 17 11.5 16.6 13L14.8 19.8C14.4 21.2 13.1 22.2 11.6 22.2H9.2C10.4 25.6 12.8 28 16 28Z" fill="#6366f1"/>
+              </svg>
+            </div>
+            <div class="engine-titles">
+              <h3>Microsoft Copilot</h3>
+              <span class="engine-badge">M365 &amp; Consumer Web</span>
+            </div>
+          </div>
+          <p class="engine-desc">Automates M365 or Consumer Copilot in Edge with corporate SSO and persistent conversation threads.</p>
+          <div class="engine-last" data-last="copilot">Checking previous sessions…</div>
+          <div class="engine-actions">
+            <span class="engine-cta" data-action="resume">Resume Last</span>
+            <button type="button" class="mini" data-action="new" data-testid="new-copilot">New Chat</button>
+            <button type="button" class="mini" data-action="history" data-testid="history-copilot">History</button>
+          </div>
+        </article>
+
+        <article class="engine-card engine-gemini" data-backend="gemini" data-testid="engine-card-gemini" tabindex="0" role="button" aria-label="Launch Google Gemini">
+          <div class="engine-head">
+            <div class="engine-logo engine-logo-gemini" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <defs>
+                  <linearGradient id="gemGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#4285f4"/>
+                    <stop offset="55%" stop-color="#9b72cb"/>
+                    <stop offset="100%" stop-color="#d96570"/>
+                  </linearGradient>
+                </defs>
+                <path d="M16 3C16.7 10.4 21.6 15.3 29 16C21.6 16.7 16.7 21.6 16 29C15.3 21.6 10.4 16.7 3 16C10.4 15.3 15.3 10.4 16 3Z" fill="url(#gemGrad)"/>
+              </svg>
+            </div>
+            <div class="engine-titles">
+              <h3>Google Gemini</h3>
+              <span class="engine-badge">gemini.google.com</span>
+            </div>
+          </div>
+          <p class="engine-desc">Drives Gemini web chat for long-context analysis, code generation, and multi-tab sub-agents.</p>
+          <div class="engine-last" data-last="gemini">Checking previous sessions…</div>
+          <div class="engine-actions">
+            <span class="engine-cta" data-action="resume">Resume Last</span>
+            <button type="button" class="mini" data-action="new" data-testid="new-gemini">New Chat</button>
+            <button type="button" class="mini" data-action="history" data-testid="history-gemini">History</button>
+          </div>
+        </article>
+
+        <article class="engine-card engine-deepseek" data-backend="deepseek" data-testid="engine-card-deepseek" tabindex="0" role="button" aria-label="Launch DeepSeek">
+          <div class="engine-head">
+            <div class="engine-logo engine-logo-deepseek" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="12" fill="#4d6bfe" opacity="0.16"/>
+                <path d="M8.5 18.5C9.5 13 14.2 9.5 19.6 10.2C22.4 10.6 24.4 12.1 25.5 14.3C23.5 14.1 22 14.9 21.3 16.3C22.9 16.5 24 17.5 24.3 19C22.5 21.8 19.1 23.3 15.4 22.9C11.4 22.5 8.8 20.6 8.5 18.5Z" fill="#4d6bfe"/>
+                <circle cx="19.2" cy="14.2" r="1.3" fill="#ffffff"/>
+              </svg>
+            </div>
+            <div class="engine-titles">
+              <h3>DeepSeek</h3>
+              <span class="engine-badge">chat.deepseek.com</span>
+            </div>
+          </div>
+          <p class="engine-desc">Automates DeepSeek Chat &amp; R1 reasoning with native thought-block extraction and thread resume.</p>
+          <div class="engine-last" data-last="deepseek">Checking previous sessions…</div>
+          <div class="engine-actions">
+            <span class="engine-cta" data-action="resume">Resume Last</span>
+            <button type="button" class="mini" data-action="new" data-testid="new-deepseek">New Chat</button>
+            <button type="button" class="mini" data-action="history" data-testid="history-deepseek">History</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="splash-secondary">
+        <span class="secondary-lbl">Other backends:</span>
+        <button type="button" class="secondary-card" data-backend="desktop" data-testid="engine-card-desktop">
+          <svg class="sec-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="2.5" y="3.5" width="15" height="10.5" rx="1.8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M7 17H13M10 14V17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span class="sec-meta"><strong>Desktop Copilot</strong><small>Windows M365 / Copilot app via UIA</small></span>
+        </button>
+        <button type="button" class="secondary-card" data-backend="custom" data-testid="engine-card-custom">
+          <svg class="sec-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M3.5 10H16.5M10 3C12 5.2 12.8 7.5 12.8 10C12.8 12.5 12 14.8 10 17C8 14.8 7.2 12.5 7.2 10C7.2 7.5 8 5.2 10 3Z" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <span class="sec-meta"><strong>Custom Web</strong><small>Any URL configured in neo.toml</small></span>
+        </button>
+        <button type="button" class="mini secondary-history" id="splash-history-btn" data-testid="splash-history-btn">Browse All History</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="conv" id="conv" data-testid="conversation">
+    <div class="welcome" id="welcome">
+      <h2>Agent Neo</h2>
+      <p class="tagline">Open and free agent harness for all LLM web chats</p>
+      <p>Ask for something in your workspace. The agent works through Copilot, Gemini, DeepSeek, or WhatsApp and asks before it runs
+        anything. Slash commands: <code>/new</code>, <code>/fresh</code>, <code>/switch-account</code>, <code>/workspace</code>, <code>/backend</code>,
+        <code>/steps</code>, <code>/yolo</code>, <code>/skills</code>, <code>/agents</code>, <code>/agent</code>, <code>/sessions</code>, <code>/resume</code>.</p>
+    </div>
+  </main>
+
+  <footer class="composer" id="composer" data-testid="composer">
+    <div class="chips" id="chips" data-testid="chips"></div>
+    <textarea id="prompt" data-testid="prompt" rows="3" spellcheck="true"
+      placeholder="Message the agent (Enter sends, Shift+Enter for new line, Ctrl+Enter for steering; drop links or files here)"></textarea>
+    <div class="toolbelt">
+      <div class="toolbelt-left">
+        <button type="button" class="mini" id="new-chat" data-testid="new-chat" title="Start a new chat conversation (/new)">new chat</button>
+        <button type="button" class="mini" id="switch-account" data-testid="switch-account" title="Log out of the current web engine and switch accounts (/switch-account)">switch account</button>
+        <button type="button" class="mini" id="reload" title="Reload neo.toml">reload</button>
+        <button type="button" class="mini" id="settings" title="Open neo.toml in your editor">settings</button>
+        <button type="button" class="mini" id="thinking" data-testid="thinking" title="Show the model's thinking lines">thinking</button>
+        <button type="button" class="mini" id="yolo" data-testid="yolo" title="Auto-approve tool calls">yolo</button>
+      </div>
+      <div class="toolbelt-center">
+        <span class="hint" id="hint"></span>
+      </div>
+      <div class="toolbelt-right">
+        <button type="button" id="stop" class="danger" data-testid="stop" hidden>Stop</button>
+        <button type="button" id="send" class="primary" data-testid="send">Send</button>
+      </div>
+    </div>
+  </footer>
+
+  <aside class="history-backdrop" id="history-drawer" data-testid="history-drawer" hidden>
+    <div class="history-panel" role="dialog" aria-modal="true" aria-label="Session History">
+      <div class="history-head">
+        <div>
+          <h3>Session History</h3>
+          <p class="history-sub">Select any previous session to restore its transcript, workspace, and thread.</p>
+        </div>
+        <button type="button" class="mini" id="history-close" data-testid="history-close" aria-label="Close history">✕</button>
+      </div>
+      <div class="history-filters" id="history-filters" role="tablist" aria-label="Filter sessions by engine">
+        <button type="button" class="mini filter-pill on" data-filter="all">All</button>
+        <button type="button" class="mini filter-pill" data-filter="copilot">Copilot</button>
+        <button type="button" class="mini filter-pill" data-filter="gemini">Gemini</button>
+        <button type="button" class="mini filter-pill" data-filter="deepseek">DeepSeek</button>
+        <button type="button" class="mini filter-pill" data-filter="other">Other</button>
+      </div>
+      <div class="history-list" id="history-list" data-testid="history-list"></div>
+    </div>
+  </aside>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/neo-core",
+    "crates/neo-cli",
+    "crates/neo-gui",
+]
+default-members = [
+    "crates/neo-core",
+    "crates/neo-gui",
+]
